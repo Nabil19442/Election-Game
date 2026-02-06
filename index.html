@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Abbas Runner</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial;}
+body{
+  background:#050810;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  min-height:100vh;
+  padding:30px 0;
+}
+
+/* ================= GAME CARD ================= */
+#gameCard{
+  width:900px;
+  height:420px;
+  background:linear-gradient(180deg,#0b1222,#020409);
+  border-radius:20px;
+  position:relative;
+  overflow:hidden;
+}
+
+/* ================= MENU ================= */
+#menu{
+  position:absolute;
+  inset:0;
+  background:rgba(0,0,0,.7);
+  color:#fff;
+  z-index:50;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+}
+#menuImages{
+  display:flex;
+  gap:30px;
+  margin:20px 0;
+}
+#menuImages img{width:80px;}
+#menu button{
+  padding:14px 45px;
+  font-size:20px;
+  cursor:pointer;
+}
+
+/* ================= HUD ================= */
+#hud{
+  position:absolute;
+  top:12px;
+  left:0;
+  width:100%;
+  padding:0 20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  color:#7ecbff;
+  font-size:13px;
+  z-index:10;
+}
+.hudBlock span{
+  display:block;
+  color:#fff;
+  font-size:20px;
+}
+#level{
+  font-size:14px;
+  color:#ffd166;
+}
+
+/* ================= PAUSE ================= */
+#pauseBtn{
+  position:absolute;
+  background: #32b218;
+  border: 2px solid black;
+  border-radius: 10px;
+  top:50px;
+  right:20px;
+  font-size:22px;
+  cursor:pointer;
+  z-index:12;
+}
+
+/* ================= SPEED BAR ================= */
+#speedBarWrap{
+  position:absolute;
+  top:58px;
+  left:50%;
+  transform:translateX(-50%);
+  width:240px;
+  height:8px;
+  background:#1b2a4a;
+  border-radius:10px;
+  z-index:9;
+}
+#speedBar{
+  height:100%;
+  width:20%;
+  background:#4dd0e1;
+  border-radius:10px;
+  transition:width .3s;
+}
+
+/* ================= GROUND ================= */
+#ground{
+  position:absolute;
+  bottom:0;
+  width:100%;
+  height:50px;
+  background:#d39a00;
+}
+
+/* ================= SIZE SYSTEM ================= */
+:root{
+  --obstacle-w: 100px;
+  --obstacle-h: 140px;
+}
+
+/* PLAYER */
+#player{
+  position:absolute;
+  left:90px;
+  bottom:50px;
+  width:calc(var(--obstacle-w)*0.85);
+  height:calc(var(--obstacle-h)*0.85);
+  background:url("player.png") no-repeat center/contain;
+  transition:height .12s;
+}
+.slide{
+  height:calc(var(--obstacle-h)*0.55);
+}
+
+/* DOG */
+#dog{
+  position:absolute;
+  left:30px;
+  bottom:50px;
+  width:calc(var(--obstacle-w)*0.75);
+  height:calc(var(--obstacle-h)*0.75);
+  background:url("dog.png") no-repeat center/contain;
+  opacity:.9;
+}
+
+/* OBSTACLE */
+.obstacle{
+  position:absolute;
+  bottom:50px;
+  width:var(--obstacle-w);
+  height:var(--obstacle-h);
+  background:url("obstacle.png") no-repeat center/contain;
+}
+
+/* COIN */
+.coin{
+  position:absolute;
+  bottom:130px;
+  width:45px;
+  height:45px;
+  background:url("coin.png") no-repeat center/contain;
+}
+
+/* ================= GAME OVER ================= */
+#gameOver{
+  position:absolute;
+  inset:0;
+  background:rgba(0,0,0,.85);
+  color:#fff;
+  z-index:100;
+  display:none;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  text-align:center;
+}
+/* IMAGE ROW */
+#gameOver .go-images{
+  display:flex;
+  gap:16px;              /* image দুটার মাঝখানে gap */
+  margin-bottom:14px;
+  justify-content:center;
+  align-items:center;
+}
+
+/* IMAGE SIZE */
+#gameOver .img1{
+  width:180px;
+}
+
+#gameOver .img2{
+  width:300px;
+}
+
+.restartBtn {
+  padding:10px 34px;
+  font-size:16px;
+  font-weight:600;
+  color:#ffd166;
+  background:transparent;
+  border:2px solid #ffd166;
+  border-radius:20px;
+  cursor:pointer;
+  transition:all .2s ease;
+}
+
+/* ================= FOOTER ================= */
+#footer{
+  margin-top:40px;
+  width:900px;
+  padding:18px;
+  background:linear-gradient(180deg,#0b1222,#020409);
+  border-radius:18px;
+  text-align:center;
+  color:#bfc7d5;
+  box-shadow:0 10px 40px rgba(0,0,0,.5);
+}
+.footer-line{
+  width:40px;
+  height:3px;
+  background:#ffd166;
+  margin:0 auto 10px auto;
+  border-radius:10px;
+}
+#footer .brand{color:#ffd166;font-weight:600;}
+#footer .dev{color:#fff;font-weight:500;}
+
+/* ================= ROTATE WARNING ================= */
+#rotateWarning{
+  position:fixed;
+  inset:0;
+  background:rgba(5,8,16,0.95);
+  z-index:9999;
+  display:none;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  padding:20px;
+}
+
+.rotate-box{
+  background:linear-gradient(180deg,#0b1222,#020409);
+  padding:30px 24px;
+  border-radius:20px;
+  max-width:320px;
+  box-shadow:0 20px 50px rgba(0,0,0,.6);
+  color:#fff;
+}
+
+.rotate-icon{
+  font-size:42px;
+  margin-bottom:12px;
+}
+
+.rotate-box h2{
+  font-size:20px;
+  margin-bottom:8px;
+}
+
+.rotate-box p{
+  font-size:14px;
+  opacity:.85;
+}
+
+
+@media(max-width:960px){
+  #gameCard,#footer{width:95%;}
+}
+</style>
+</head>
+
+<body>
+
+<div id="gameCard">
+
+  <!-- MENU -->
+  <div id="menu">
+    <h1>Run Abbas Run</h1>
+    <div id="menuImages">
+      <img src="player_front.png">
+      <img src="dog_front.png">
+    </div>
+    <button id="startBtn">START</button>
+  </div>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hudBlock">ধানের শীষ<span id="coins">0</span></div>
+    <div class="hudBlock">
+      SPEED<span id="speedTxt">1x</span>
+      <span id="level">EASY</span>
+    </div>
+    <div class="hudBlock">DIST<span id="dist">0</span></div>
+  </div>
+
+  <div id="pauseBtn">⏸</div>
+  <div id="speedBarWrap"><div id="speedBar"></div></div>
+
+  <!-- GAME -->
+  <div id="player"></div>
+  <div id="dog"></div>
+  <div id="ground"></div>
+
+  <!-- GAME OVER -->
+  <div id="gameOver">
+    <div class="go-image">
+    <img class="img1" src="gameover.png">
+    <img class="img2" src="obstacle.png">
+    </div>
+    
+    <h2>নেতা কট খেয়েছেন</h2>
+    <p id="finalScore"></p>
+    <button class="restartBtn" onclick="location.reload()">Restart</button>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<div id="footer">
+  <div class="footer-line"></div>
+  <p>© 2026 <span class="brand">Abbas Runner</span> | Developed by <span class="dev">Nabil Mubashir</span></p>
+  <small>ALL RIGHTS RESERVED</small>
+</div>
+
+<!-- ROTATE WARNING -->
+<div id="rotateWarning">
+  <div class="rotate-box">
+    <div class="rotate-icon">📱🔄</div>
+    <h2>অনুগ্রহ করে ফোনটি ঘুরান</h2>
+    <p>এই গেমটি খেলতে হলে ফোনটি <b>Landscape</b> মোডে নিন</p>
+  </div>
+</div>
+
+
+<!-- SOUNDS -->
+<audio id="jumpSound" src="jump.mp3"></audio>
+<audio id="coinSound" src="coin.mp3"></audio>
+<audio id="overSound" src="gameover.mp3"></audio>
+<audio id="bgMusic" src="bg.mp3" loop></audio>
+
+<script>
+/* ================= JS ================= */
+const player=document.getElementById("player");
+const menu=document.getElementById("menu");
+const gameOver=document.getElementById("gameOver");
+const bgMusic=document.getElementById("bgMusic");
+const jumpSound=document.getElementById("jumpSound");
+const coinSound=document.getElementById("coinSound");
+const overSound=document.getElementById("overSound");
+
+let gameRunning=false, paused=false;
+let velocity=0, gravity=0.6;
+let jumpCount=0;
+let dist=0, coins=0;
+let speed=6;
+let playerBottom=50, playerHeight=0;
+
+/* START */
+document.getElementById("startBtn").onclick=()=>{
+  menu.style.display="none";
+  gameRunning=true;
+  bgMusic.volume=0.4;
+  bgMusic.play();
+  spawnObstacle();
+  spawnCoin();
+  requestAnimationFrame(loop);
+};
+
+/* PAUSE */
+document.getElementById("pauseBtn").onclick=()=>{
+  if(!gameRunning) return;
+  paused=!paused;
+  paused?bgMusic.pause():bgMusic.play();
+};
+
+/* CONTROLS */
+function jump(){
+  if(jumpCount>=2||paused) return;
+  jumpCount++;
+  velocity=12;
+  jumpSound.currentTime=0;
+  jumpSound.play();
+}
+function slide(on){
+  on?player.classList.add("slide"):player.classList.remove("slide");
+}
+document.addEventListener("keydown",e=>{
+  if(e.code==="Space"||e.code==="ArrowUp") jump();
+  if(e.code==="ArrowDown") slide(true);
+});
+document.addEventListener("keyup",e=>{
+  if(e.code==="ArrowDown") slide(false);
+});
+
+/* MOBILE */
+let startY=0;
+document.addEventListener("touchstart",e=>startY=e.touches[0].clientY);
+document.addEventListener("touchend",e=>{
+  const dy=e.changedTouches[0].clientY-startY;
+  if(dy<-40) jump();
+  if(dy>40){slide(true);setTimeout(()=>slide(false),300);}
+});
+
+/* LOOP */
+function loop(){
+  if(!gameRunning){return;}
+  if(!paused){
+    velocity-=gravity;
+    playerBottom+=velocity;
+    if(playerBottom<=50){
+      playerBottom=50;
+      velocity=0;
+      jumpCount=0;
+    }
+    player.style.bottom=playerBottom+"px";
+    playerHeight=player.offsetHeight;
+
+    dist++;
+    document.getElementById("dist").innerText=dist;
+
+    if(dist%200===0){
+      speed+=0.5;
+      document.getElementById("speedTxt").innerText=speed.toFixed(1)+"x";
+      document.getElementById("speedBar").style.width=Math.min(100,(speed-5)*14)+"%";
+      document.getElementById("level").innerText=speed<7?"EASY":speed<9?"MEDIUM":"HARD";
+    }
+  }
+  requestAnimationFrame(loop);
+}
+
+/* OBSTACLE */
+function spawnObstacle(){
+  if(!gameRunning) return;
+  const o=document.createElement("div");
+  o.className="obstacle";
+  o.style.left="900px";
+  gameCard.appendChild(o);
+
+  const move=setInterval(()=>{
+    if(paused) return;
+    o.style.left=o.offsetLeft-speed+"px";
+    if(hit(o)) endGame();
+    if(o.offsetLeft<-140){o.remove();clearInterval(move);}
+  },20);
+
+  setTimeout(spawnObstacle,2000);
+}
+
+/* COIN */
+function spawnCoin(){
+  if(!gameRunning) return;
+  const c=document.createElement("div");
+  c.className="coin";
+  c.style.left="900px";
+  gameCard.appendChild(c);
+
+  const move=setInterval(()=>{
+    if(paused) return;
+    c.style.left=c.offsetLeft-speed+"px";
+    if(hit(c)){
+      coins++;
+      document.getElementById("coins").innerText=coins;
+      coinSound.play();
+      c.remove();clearInterval(move);
+    }
+    if(c.offsetLeft<-80){c.remove();clearInterval(move);}
+  },20);
+
+  setTimeout(spawnCoin,2600);
+}
+
+/* COLLISION (STABLE) */
+function hit(obj){
+  const pL=player.offsetLeft+player.offsetWidth*0.25;
+  const pR=player.offsetLeft+player.offsetWidth*0.75;
+  const pT=playerBottom+playerHeight*0.25;
+  const pB=playerBottom+playerHeight*0.9;
+
+  const oL=obj.offsetLeft+obj.offsetWidth*0.2;
+  const oR=obj.offsetLeft+obj.offsetWidth*0.8;
+  const oT=50+obj.offsetHeight*0.2;
+  const oB=50+obj.offsetHeight*0.9;
+
+  return !(pR<oL||pL>oR||pB<oT||pT>oB);
+}
+
+/* GAME OVER */
+function endGame(){
+  if(!gameRunning) return;
+  gameRunning=false;
+  bgMusic.pause();
+  overSound.play();
+  document.getElementById("finalScore").innerText=`Distance: ${dist} | ধানের শীষ কালেক্ট করেছেন: ${coins}`;
+  gameOver.style.display="flex";
+}
+
+/* ================= ROTATE WARNING LOGIC ================= */
+function checkOrientation(){
+  const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const isPortrait = window.innerHeight > window.innerWidth;
+
+  const warning = document.getElementById("rotateWarning");
+
+  if(isMobile && isPortrait){
+    warning.style.display = "flex";
+  }else{
+    warning.style.display = "none";
+  }
+}
+
+window.addEventListener("load", checkOrientation);
+window.addEventListener("resize", checkOrientation);
+window.addEventListener("orientationchange", checkOrientation);
+
+</script>
+
+</body>
+</html>
